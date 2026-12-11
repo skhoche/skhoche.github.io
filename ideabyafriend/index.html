@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <script>/* portal: show the captured vortex frame from the first paint */(function(){try{var h=sessionStorage.getItem('portal'),s=sessionStorage.getItem('portalSnap');if(!h||!s)return;if(Date.now()-JSON.parse(h).t>15000)return;var src=JSON.parse(s).src;var d=document.documentElement;d.classList.add('portal-arriving');var st=document.createElement('style');st.textContent='html.portal-arriving::after{content:"";position:fixed;inset:0;z-index:2147483647;background:#7a9a52 url('+src+') center/100% 100% no-repeat;pointer-events:none}';document.head.appendChild(st);setTimeout(function(){d.classList.remove('portal-arriving')},6000);}catch(e){}})();</script>
+    <script>/* portal: show the captured vortex frame from the first paint */(function(){try{var h=sessionStorage.getItem('portal'),s=sessionStorage.getItem('portalSnap');if(!h||!s)return;if(Date.now()-JSON.parse(h).t>15000)return;var src=JSON.parse(s).src;window.__portalImg=new Image();window.__portalImg.src=src;var d=document.documentElement;d.classList.add('portal-arriving');var st=document.createElement('style');st.textContent='html.portal-arriving::after{content:"";position:fixed;inset:0;z-index:2147483647;background:#7a9a52 url('+src+') center/100% 100% no-repeat;pointer-events:none}';document.head.appendChild(st);setTimeout(function(){d.classList.remove('portal-arriving')},6000);}catch(e){}})();</script>
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />

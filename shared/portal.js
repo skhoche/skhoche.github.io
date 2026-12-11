@@ -22,6 +22,8 @@ export const SWIRL = {
   spin: 7.0,      // total radians of twist at the eye, u: 0 → 2
   zoom: 0.5,      // total zoom into the eye, u: 0 → 2
   half: 950,      // ms for each half (leave, arrive): equal halves keep speed continuous
+  arrive: 450,    // ms for the arrival half on the new page: same motion, played quicker, so its
+                  // mostly-teal stretch passes before it can read as a freeze
 };
 
 const KEY = 'portal';
@@ -54,8 +56,8 @@ export function takePortalHandoff() {
     return Date.now() - v.t < 15000 ? v : null;
   } catch { return null; }
 }
-export function saveSnapshot(dataURL, x, y) {
-  try { sessionStorage.setItem(SNAP, JSON.stringify({ src: dataURL, x, y })); } catch {}
+export function saveSnapshot(dataURL, x, y, u = 1) {
+  try { sessionStorage.setItem(SNAP, JSON.stringify({ src: dataURL, x, y, u })); } catch {}
 }
 export function getSnapshot() {
   try { return JSON.parse(sessionStorage.getItem(SNAP) || 'null'); } catch { return null; }
@@ -155,11 +157,13 @@ function makeRenderer(img) {
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.uniform2f(U.uRes, canvas.width, canvas.height);
   document.body.appendChild(canvas);
-  const base = curve(1);
   return {
-    /** draw the vortex at curve position u (≥ 1), on top of the frame captured at u = 1 */
-    draw(u, cx, cy, tint) {
-      const c = curve(u);
+    /**
+     * draw the vortex at curve position u. `from` is the curve position the picture on screen
+     * already shows (the grabbed frame, plus any rigid turn `rot`/`scale` the CSS cover added).
+     */
+    draw(u, cx, cy, tint, { from = 1, snapU = 1 } = {}) {
+      const c = curve(u), base = curve(from), snapC = curve(snapU);
       gl.uniform2f(U.uC, cx, 1 - cy);
       gl.uniform1f(U.uSpin, c.spin - base.spin);
       gl.uniform1f(U.uZoomTot, c.zoom);
@@ -167,7 +171,7 @@ function makeRenderer(img) {
       gl.uniform1f(U.uReach, c.reach);
       gl.uniform1f(U.uSmear, c.smear);
       gl.uniform3f(U.uTint, tint[0], tint[1], tint[2]);
-      gl.uniform1f(U.uTintAmt, Math.max(0, c.tint - base.tint));
+      gl.uniform1f(U.uTintAmt, Math.max(0, c.tint - snapC.tint));
       gl.uniform1f(U.uAlpha, c.alpha);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
@@ -186,16 +190,21 @@ export async function arrive({ force = false } = {}) {
   const cx = snap?.x ?? h?.x ?? 0.5, cy = snap?.y ?? h?.y ?? 0.5;
   const tint = hexToRgb01(worldFor(location.pathname).tint);
   let r = null;
-  try { if (snap?.src) r = makeRenderer(await loadImage(snap.src)); } catch { r = null; }
+  let imgEl; try { imgEl = window.__portalImg && window.__portalImg.src ? await window.__portalImg.decode().then(() => window.__portalImg) : await loadImage(snap.src); } catch { try { imgEl = await loadImage(snap.src); } catch {} }
+  try { if (imgEl) r = makeRenderer(imgEl); } catch { r = null; }
   if (!r) { clearArrivalCover(); return fadeVeil(0); }
-  r.draw(1, cx, cy, tint);        // pixel-identical to the captured frame…
+  // continue from exactly the frame on screen (grabbed at snapU, a hair before u = 1)
+  const snapU = snap.u ?? 1;
+  const u0 = snapU;
+  const opts = { from: snapU, snapU };
+  r.draw(u0, cx, cy, tint, opts); // pixel-identical to the captured frame…
   clearArrivalCover();            // …so dropping the first-paint cover is invisible
   const t0 = performance.now();
   return new Promise((resolve) => {
     const tick = (now) => {
-      const k = Math.min(1, (now - t0) / SWIRL.half);
-      r.draw(1 + k, cx, cy, tint);
-      if (k < 1) requestAnimationFrame(tick);
+      const u = Math.min(2, u0 + (now - t0) / SWIRL.arrive);
+      r.draw(u, cx, cy, tint, opts);
+      if (u < 2) requestAnimationFrame(tick);
       else { r.destroy(); resolve(true); }
     };
     requestAnimationFrame(tick);
@@ -220,7 +229,7 @@ export async function leave(url = '/') {
   const t0 = performance.now();
   const tick = (now) => {
     const k = Math.min(1, (now - t0) / SWIRL.half);
-    r.draw(2 - k, snap.x, snap.y, tint);
+    r.draw(2 - k, snap.x, snap.y, tint, { from: snap.u ?? 1, snapU: snap.u ?? 1 });
     if (k < 1) requestAnimationFrame(tick);
     else location.href = url;
   };
@@ -245,4 +254,4 @@ function fadeVeil(to) {
  * Inline this in each page's <head> (before any CSS): if we're arriving through
  * the swirl, the captured frame covers the page from the very first paint.
  */
-export const ARRIVAL_SNIPPET = `(function(){try{var h=sessionStorage.getItem('portal'),s=sessionStorage.getItem('portalSnap');if(!h||!s)return;if(Date.now()-JSON.parse(h).t>15000)return;var src=JSON.parse(s).src;var d=document.documentElement;d.classList.add('portal-arriving');var st=document.createElement('style');st.textContent='html.portal-arriving::after{content:"";position:fixed;inset:0;z-index:2147483647;background:#7a9a52 url('+src+') center/100% 100% no-repeat;pointer-events:none}';document.head.appendChild(st);setTimeout(function(){d.classList.remove('portal-arriving')},6000);}catch(e){}})();`;
+export const ARRIVAL_SNIPPET = `(function(){try{var h=sessionStorage.getItem('portal'),s=sessionStorage.getItem('portalSnap');if(!h||!s)return;if(Date.now()-JSON.parse(h).t>15000)return;var src=JSON.parse(s).src;window.__portalImg=new Image();window.__portalImg.src=src;var d=document.documentElement;d.classList.add('portal-arriving');var st=document.createElement('style');st.textContent='html.portal-arriving::after{content:"";position:fixed;inset:0;z-index:2147483647;background:#7a9a52 url('+src+') center/100% 100% no-repeat;pointer-events:none}';document.head.appendChild(st);setTimeout(function(){d.classList.remove('portal-arriving')},6000);}catch(e){}})();`;

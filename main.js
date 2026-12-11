@@ -506,6 +506,7 @@ function start() {
   //  click   → u runs 0 → 1 (accelerating), the frame at u = 1 is captured, then we navigate
   //  return  → arriving back from a subpage, u runs 1 → 0 (decelerating): the same move, reversed
   const HOVER_U = 0.18;
+  const SNAP_U = 0.96; // grab the hand-off frame just before u = 1; it encodes in the background (~30ms)
   const travel = { u: 0, target: 0, mode: 'idle', x: 0.5, y: 0.5, tint: [0.43, 0.6, 0.29], url: null, t0: 0, from: 0 };
   const centreOf = (a) => {
     const r = (a.querySelector('.crayon-text') || a).getBoundingClientRect();
@@ -533,6 +534,7 @@ function start() {
       travel.tint = hexToRgb01(worldFor(dest).tint);
       travel.mode = 'leave';
       travel.url = a.href;
+      travel.snapAsked = travel.snapReady = false;
       travel.from = travel.u;
       travel.t0 = performance.now();
       document.documentElement.classList.add('is-portaling');
@@ -560,7 +562,9 @@ function start() {
     if (travel.mode === 'leave') {
       // linear in time on the shared curve: the curve itself supplies the acceleration
       travel.u = Math.min(1, travel.from + (now - travel.t0) / SWIRL.half);
-      if (travel.u >= 1) { travel.capture = travel.url; travel.mode = 'gone'; } // hand off exactly once
+      // grab the frame early and encode it in the background while the swirl keeps turning
+      if (travel.u >= SNAP_U && !travel.snapAsked) { travel.snapAsked = true; travel.wantSnap = true; }
+      if (travel.u >= 1) { travel.mode = 'gone'; travel.goWhenReady = travel.url; } // hand off exactly once
     } else if (travel.mode === 'return') {
       travel.u = Math.max(0, 1 - (now - travel.t0) / SWIRL.half);
       if (travel.u <= 0) travel.mode = 'idle';
@@ -640,18 +644,28 @@ function start() {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     if (frames === 2) clearArrivalCover(); // first real frame is up: drop the first-paint cover
-    if (travel.capture) {
-      // capture the frame at u = 1 (read in the same task as the draw, so it's intact)
-      const url = travel.capture;
-      travel.capture = null;
+    if (travel.wantSnap) {
+      // read the frame in the same task as the draw (so it's intact), then encode it asynchronously:
+      // a synchronous JPEG encode here froze the swirl for ~270ms in Firefox
+      travel.wantSnap = false;
+      const snapU = travel.u, sx = travel.x, sy = 1 - travel.y;
       try {
         const snap = document.createElement('canvas');
         const sw = Math.min(900, innerWidth);
         snap.width = sw;
         snap.height = Math.round(sw * innerHeight / innerWidth);
         snap.getContext('2d').drawImage(canvas, 0, 0, snap.width, snap.height);
-        saveSnapshot(snap.toDataURL('image/jpeg', 0.72), travel.x, 1 - travel.y);
-      } catch {}
+        snap.toBlob((blob) => {
+          const fr = new FileReader();
+          fr.onload = () => { saveSnapshot(fr.result, sx, sy, snapU); travel.snapReady = true; };
+          fr.onerror = () => { travel.snapReady = true; };
+          blob ? fr.readAsDataURL(blob) : (travel.snapReady = true);
+        }, 'image/jpeg', 0.72);
+      } catch { travel.snapReady = true; }
+    }
+    if (travel.goWhenReady && travel.snapReady) {
+      const url = travel.goWhenReady;
+      travel.goWhenReady = null;
       location.href = url;
     }
   }
