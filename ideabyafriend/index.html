@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>/* portal: show the captured vortex frame from the first paint */(function(){try{var h=sessionStorage.getItem('portal'),s=sessionStorage.getItem('portalSnap');if(!h||!s)return;if(Date.now()-JSON.parse(h).t>15000)return;var src=JSON.parse(s).src;var d=document.documentElement;d.classList.add('portal-arriving');var st=document.createElement('style');st.textContent='html.portal-arriving::after{content:"";position:fixed;inset:0;z-index:2147483647;background:#7a9a52 url('+src+') center/100% 100% no-repeat;pointer-events:none}';document.head.appendChild(st);setTimeout(function(){d.classList.remove('portal-arriving')},6000);}catch(e){}})();</script>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>The Other Tenant · a short film</title>
+    <meta name="description" content="The Other Tenant: a one-room animated short. A lady, a cockroach, and a question. From an idea by a friend." />
+    <meta name="theme-color" content="#141110" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f7a72'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23e3a72f'/%3E%3Cellipse cx='16' cy='17' rx='3.5' ry='5' fill='%231e1a17'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="bar bar-top">
+        <a class="back" href="/" data-portal>
+          <span class="back-arrow" aria-hidden="true">←</span> Back to the meadow
+        </a>
+        <p class="reel" aria-hidden="true"><span>The Other Tenant</span><span class="reel-no">Nº 01</span></p>
+      </header>
+
+      <main class="film" id="film">
+        <div class="gate">
+          <svg id="scene" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+
+          <div class="title-card" aria-hidden="true">
+            <svg class="tc-art" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice">
+              <circle class="tc-sun" cx="858" cy="112" r="92" fill="#e3a72f" />
+              <path class="tc-boom" d="M140 380 Q230 210 380 250 Q300 260 250 330 Q210 390 140 380Z" fill="#e5654c" />
+              <g transform="translate(860 400)"><g class="tc-star">
+                <path d="M0 -70 L12 -12 L70 0 L12 12 L0 70 L-12 12 L-70 0 L-12 -12Z" fill="#f3e5c4" />
+              </g></g>
+              <g class="tc-dots" fill="#1e1a17">
+                <circle cx="120" cy="110" r="7" /><circle cx="150" cy="110" r="7" /><circle cx="180" cy="110" r="7" />
+                <circle cx="120" cy="140" r="7" /><circle cx="150" cy="140" r="7" /><circle cx="180" cy="140" r="7" />
+              </g>
+              <path class="tc-kidney" d="M560 430 Q520 360 600 350 Q660 345 690 390 Q720 440 660 455 Q600 470 560 430Z" fill="#155650" />
+            </svg>
+            <div class="tc-text">
+              <p class="tc-kicker">A short film in one room</p>
+              <h1 class="tc-title"><span class="tc-l1"><span>The Other</span></span><span class="tc-l2"><em>Tenant</em></span></h1>
+              <p class="tc-foot">From an idea by a friend · approx. one minute · no insects were harmed</p>
+            </div>
+          </div>
+        </div>
+        <div class="vignette" aria-hidden="true"></div>
+        <div class="dim" aria-hidden="true"></div>
+        <div class="scratch" aria-hidden="true"></div>
+      </main>
+
+      <footer class="bar bar-bottom">
+        <p class="caption" aria-hidden="true"></p>
+        <div class="controls">
+          <button class="ctl" type="button" id="skip">Skip to the question <span aria-hidden="true">⏭</span></button>
+        </div>
+      </footer>
+    </div>
+
+    <div class="quiz" role="dialog" aria-modal="true" aria-labelledby="quiz-q" aria-describedby="quiz-nudge" hidden>
+      <div class="quiz-card">
+        <div class="quiz-head">
+          <span class="quiz-kicker">Audience participation</span>
+          <span class="quiz-num">Q.1</span>
+        </div>
+        <h2 id="quiz-q">What would the lady do?</h2>
+        <p class="quiz-nudge" id="quiz-nudge"></p>
+        <ul class="quiz-options">
+          <li><button type="button" data-choice="slipper"><span class="key" aria-hidden="true">A</span><span class="lbl">Grab a slipper</span></button></li>
+          <li><button type="button" data-choice="scream"><span class="key" aria-hidden="true">B</span><span class="lbl">Scream</span></button></li>
+          <li><button type="button" data-choice="ignore"><span class="key" aria-hidden="true">C</span><span class="lbl">Pretend she didn’t see it</span></button></li>
+          <li><button type="button" data-choice="gerald"><span class="key" aria-hidden="true">D</span><span class="lbl">Name it Gerald</span></button></li>
+        </ul>
+      </div>
+    </div>
+
+    <canvas class="morph" aria-hidden="true"></canvas>
+    <div class="munch-fade" aria-hidden="true"></div>
+
+    <section class="finale" aria-label="The Scream, in the gallery" hidden>
+      <div class="museum">
+        <figure class="exhibit">
+          <div class="frame">
+            <img class="painting" src="/ideabyafriend/the-scream.jpg" width="1280" height="1589"
+              alt="The Scream by Edvard Munch: a pale figure on a bridge clutches its face and screams beneath a swirling blood-orange sky above a dark blue fjord." />
+          </div>
+          <figcaption class="plaque">
+            <span class="pl-artist">Edvard Munch <span>(1863–1944)</span></span>
+            <span class="pl-title"><em>The Scream</em>, 1893</span>
+            <span class="pl-medium">Tempera and crayon on cardboard · 91 × 73.5 cm</span>
+            <span class="pl-place">National Museum, Oslo</span>
+          </figcaption>
+        </figure>
+
+        <article class="gazette" aria-labelledby="gz-head">
+          <header class="gz-mast">
+            <p class="gz-strap"><span>Extra!</span><span>Kristiania, Norway</span><span>One øre</span></p>
+            <p class="gz-name">The Fjord Gazette</p>
+            <p class="gz-rule">Est. 1893 · All the news that’s fit to scream</p>
+          </header>
+
+          <h2 class="gz-head" id="gz-head">Painter hears nature scream, paints it</h2>
+          <p class="gz-dek">How a sunset walk above the Oslofjord became the most recognisable image of anxiety ever made.</p>
+
+          <div class="gz-cols">
+            <p class="gz-lede"><span class="gz-drop">I</span>n his diary, Edvard Munch remembered a walk at sunset with two friends. <q>Suddenly the sky turned blood red,</q> he wrote. His friends walked on; he stood trembling with anxiety, and <q>sensed an infinite scream passing through nature.</q> The setting is Ekeberg hill, looking over the fjord and the city then called Kristiania.</p>
+
+            <h3>The figure isn’t the one screaming</h3>
+            <p>Munch first titled it <em>The Scream of Nature</em> (<em>Skrik</em> in Norwegian). The figure is covering its ears against the cry, not making it.</p>
+
+            <h3>Four screams and a print</h3>
+            <p>There are two paintings (1893 and 1910), two pastels (1893 and 1895) and a 1895 lithograph that spread the image around the world. It belongs to Munch’s <em>Frieze of Life</em>, his cycle on love, anxiety and death.</p>
+
+            <h3>Stolen, twice</h3>
+            <p>Thieves took this version from the National Gallery in 1994, on the opening day of the Lillehammer Olympics, leaving a note thanking the museum for its poor security. It was recovered within months. In 2004 armed robbers took the 1910 version from the Munch Museum; it came back in 2006.</p>
+
+            <h3>$119.9 million</h3>
+            <p>In 2012 the 1895 pastel sold at Sotheby’s in New York for $119.9 million, at the time the most ever paid for an artwork at auction.</p>
+
+            <h3>“Only a madman”</h3>
+            <p>A faint pencil line in the sky reads <q>Can only have been painted by a madman.</q> For decades it was blamed on a vandal. In 2021 the National Museum confirmed the handwriting is Munch’s own.</p>
+          </div>
+
+          <footer class="gz-foot">
+            <p class="gz-credit">An idea by a friend. <span>It was always going to be the scream.</span></p>
+            <div class="label-actions">
+              <button class="ctl ctl-solid" type="button" id="replay"><span aria-hidden="true">↺</span> Replay</button>
+              <a class="ctl" href="/" data-portal><span aria-hidden="true">←</span> Back to the meadow</a>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <p class="sr-only" id="sr" aria-live="polite"></p>
+    <script type="module" src="/ideabyafriend/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+.env*
+
+# private planning notes: not part of the site
+NOTES.md
+notes-assets/

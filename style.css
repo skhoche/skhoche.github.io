@@ -1,0 +1,118 @@
+:root {
+  --paper: #efe9dc;
+  --ink: #1b1a16;
+  --ink-soft: rgba(27, 26, 22, 0.72);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Inter Tight Variable', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.scene.is-ready { opacity: 1; }
+
+.hero {
+  position: relative;
+  z-index: 2;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 24px 14vh;
+  pointer-events: none;
+}
+
+.title {
+  /* written in crayon: hand-drawn letters + a static waxy texture (computed once) */
+  font-family: 'Gochi Hand', 'Comic Sans MS', cursive;
+  font-weight: 400;
+  font-size: clamp(58px, 9.6vw, 172px);
+  line-height: 0.95;
+  letter-spacing: 0.005em;
+  color: #000;
+}
+.title span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.35em);
+  filter: url(#crayon-bold);
+  transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1), transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.title span:last-child { transition-delay: 0.12s; }
+
+.sub {
+  margin-top: clamp(10px, 1.2vw, 20px);
+  font-family: 'Gochi Hand', 'Comic Sans MS', cursive;
+  font-size: clamp(24px, 2.6vw, 44px);
+  letter-spacing: 0.01em;
+  color: #c73f27;
+  filter: url(#crayon);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 1.1s ease 0.35s, transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.35s;
+}
+
+.is-loaded .title span,
+.is-loaded .sub { opacity: 1; transform: none; }
+
+
+
+/* /ideabyafriend — written in crayon, top-right */
+.crayon-link {
+  position: fixed;
+  top: clamp(14px, 2.6vw, 30px);
+  right: clamp(16px, 3vw, 40px);
+  z-index: 3;
+  display: grid;
+  justify-items: end;
+  color: #d9452b;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.9s ease 1.3s;
+}
+.is-loaded .crayon-link { opacity: 1; }
+.crayon-text {
+  font-family: 'Gochi Hand', 'Comic Sans MS', cursive;
+  font-size: clamp(26px, 2.5vw, 38px);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  filter: url(#crayon);
+  text-shadow: 0 0 0.5px currentColor;
+}
+.crayon-underline { width: 100%; height: 14px; margin-top: -2px; overflow: visible; filter: url(#crayon); }
+.crayon-underline path { fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 260; stroke-dashoffset: 260; transition: stroke-dashoffset 0.7s cubic-bezier(0.6, 0, 0.2, 1); }
+.crayon-underline .second { stroke-width: 2.2; opacity: 0.75; transition-delay: 0.12s; }
+.is-loaded .crayon-underline path { stroke-dashoffset: 0; transition-delay: 1.9s; }
+.is-loaded .crayon-underline .second { transition-delay: 2.1s; }
+.crayon-link:hover .crayon-text, .crayon-link:focus-visible .crayon-text { animation: crayon-wiggle 0.36s steps(2) infinite; }
+.crayon-link:hover .crayon-underline path { stroke-dashoffset: 0; animation: crayon-redraw 0.8s cubic-bezier(0.6, 0, 0.2, 1); }
+@keyframes crayon-wiggle { 0% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes crayon-redraw { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+.crayon-link:focus-visible { outline: 2px dashed #d9452b; outline-offset: 6px; border-radius: 4px; }
+/* while travelling, the words dissolve into the swirl */
+.is-portaling .hero, .is-portaling .crayon-link { opacity: 0 !important; transition: opacity 0.5s ease !important; } /* opacity only: blurring filtered crayon text would re-run the filter every frame */
+
+@media (prefers-reduced-motion: reduce) {
+  .title span, .sub, .scene { transition: none; }
+  .crayon-link:hover .crayon-text { animation: none; }
+}
